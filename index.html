@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>My Wallet | Budjet Nazorati</title>
+    <style>
+        body { background: #121212; color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .app { background: #1e1e1e; width: 400px; padding: 25px; border-radius: 20px; border: 1px solid #333; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: #00FF7F; margin-bottom: 25px; }
+        .balance-box { background: #252525; padding: 20px; border-radius: 15px; text-align: center; margin-bottom: 20px; border-left: 5px solid #00FF7F; }
+        .balance-box h3 { margin: 0; color: #aaa; font-size: 14px; }
+        .balance-box p { margin: 5px 0 0; font-size: 28px; font-weight: bold; color: #00FF7F; }
+        
+        .inputs { display: flex; flex-direction: column; gap: 10px; }
+        input { padding: 12px; border-radius: 10px; border: 1px solid #444; background: #121212; color: white; outline: none; }
+        input:focus { border-color: #00FF7F; }
+        button { padding: 12px; border-radius: 10px; border: none; background: #00FF7F; color: black; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #fff; transform: scale(1.02); }
+
+        .history { margin-top: 25px; max-height: 200px; overflow-y: auto; }
+        .item { background: #252525; padding: 10px; margin-bottom: 8px; border-radius: 8px; display: flex; justify-content: space-between; font-size: 14px; }
+        .item-cost { color: #ff4d4d; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <h2>My Wallet</h2>
+    
+    <div class="balance-box">
+        <h3>Jami Xarajat:</h3>
+        <p id="totalDisplay">0 so'm</p>
+    </div>
+
+    <div class="inputs">
+        <input type="text" id="itemName" placeholder="Nima sotib oldingiz? (masalan: Muzqaymoq)">
+        <input type="number" id="itemPrice" placeholder="Narxi (so'm)">
+        <button onclick="addItem()">QO'SHISH</button>
+    </div>
+
+    <div class="history" id="historyList">
+        </div>
+</div>
+
+<script>
+    let expenses = JSON.parse(localStorage.getItem('myExpenses')) || [];
+
+    function updateUI() {
+        const list = document.getElementById('historyList');
+        const totalDisplay = document.getElementById('totalDisplay');
+        list.innerHTML = "";
+        let total = 0;
+
+        expenses.forEach((item, index) => {
+            total += item.price;
+            list.innerHTML += `
+                <div class="item">
+                    <span>${item.name}</span>
+                    <span class="item-cost">-${item.price.toLocaleString()} so'm</span>
+                </div>
+            `;
+        });
+
+        totalDisplay.innerText = total.toLocaleString() + " so'm";
+        localStorage.setItem('myExpenses', JSON.stringify(expenses));
+    }
+
+    function addItem() {
+        const name = document.getElementById('itemName').value;
+        const price = parseFloat(document.getElementById('itemPrice').value);
+
+        if (name && price > 0) {
+            expenses.push({ name, price });
+            updateUI();
+            document.getElementById('itemName').value = "";
+            document.getElementById('itemPrice').value = "";
+        } else {
+            alert("Ma'lumotni to'liq kiriting!");
+        }
+    }
+
+    // Sahifa yuklanganda ma'lumotlarni chiqarish
+    updateUI();
+</script>
+
+</body>
+</html>
